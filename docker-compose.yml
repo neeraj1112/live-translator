@@ -1,0 +1,39 @@
+# docker compose up --build                 -> app on http://localhost:3040
+# docker compose --profile tunnel up --build -> app + public Cloudflare URL (docker compose logs -f tunnel)
+name: live-translator
+
+services:
+  app:
+    build: .
+    container_name: live-translator
+    ports:
+      - "3040:3040"
+    env_file:
+      # Optional keys: ANTHROPIC_API_KEY, AZURE_TRANSLATOR_KEY/REGION, AZURE_SPEECH_KEY/REGION
+      - path: backend/.env
+        required: false
+    environment:
+      # Explicit so a copied .env.example (which has host paths) cannot override the image layout.
+      PORT: 3040
+      STATIC_DIR: /app/frontend/out
+      TUNNEL_URL_FILE: /app/data/tunnel-url.txt
+    volumes:
+      # The tunnel service writes the public URL here; the Invite panel reads it.
+      - tunnel_data:/app/data
+    restart: unless-stopped
+
+  tunnel:
+    build: .
+    container_name: live-translator-tunnel
+    command: ["/app/tunnel"]
+    environment:
+      TUNNEL_TARGET: http://app:3040
+      TUNNEL_URL_FILE: /app/data/tunnel-url.txt
+    volumes:
+      - tunnel_data:/app/data
+    depends_on:
+      - app
+    profiles: ["tunnel"]
+
+volumes:
+  tunnel_data: {}

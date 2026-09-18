@@ -1,0 +1,17 @@
+# node
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+frontend/.env
+frontend/.env.local
+# go
+backend/bin/
+backend/.env
+backend/tunnel-url.txt
+backend/certs/
+# tools
+tools/*.exe
+*.log
+*.err
+frontend/*.tsbuildinfo
